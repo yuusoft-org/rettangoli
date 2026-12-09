@@ -1,0 +1,77 @@
+---
+title: Tooltip - Line Breaks
+description: Verifies that line breaks and blank lines in tooltip content show as line breaks, in every size and from the attribute or the property, and that a long line still wraps.
+specs:
+  - Each size shows three lines, with a blank line before the third.
+  - Content set through the `content` property keeps its line breaks like the attribute.
+  - A line longer than the tooltip's maximum width wraps, and the line break after it still starts a new line.
+  - Content without line breaks stays on one line.
+viewport:
+  id: desktop
+  width: 900
+  height: 760
+steps:
+  - action: waitFor
+    selector: 'rtgl-tooltip[data-name="one-line"]'
+    state: attached
+    timeoutMs: 1500
+  - action: wait
+    ms: 200
+  - action: assert
+    type: js
+    fn: tooltipLineBreaksVt.measure
+    value:
+      sm: [1, 2]
+      md: [1, 2]
+      lg: [1, 2]
+      property: [1, 2]
+      wrapped: [2, 1]
+      one-line: []
+  - action: screenshot
+skipInitialScreenshot: true
+---
+<rtgl-tooltip data-name="sm" open s="sm" x="40" y="40" place="bs"
+  content="Free for commercial use.&#10;Credit the author in your game.&#10;&#10;Do not resell the files on their own."></rtgl-tooltip>
+<rtgl-tooltip data-name="md" open s="md" x="460" y="40" place="bs"
+  content="Free for commercial use.&#10;Credit the author in your game.&#10;&#10;Do not resell the files on their own."></rtgl-tooltip>
+<rtgl-tooltip data-name="lg" open s="lg" x="40" y="240" place="bs"
+  content="Free for commercial use.&#10;Credit the author in your game.&#10;&#10;Do not resell the files on their own."></rtgl-tooltip>
+<rtgl-tooltip data-name="property" id="property-tooltip" open s="sm" x="460" y="240" place="bs"></rtgl-tooltip>
+<rtgl-tooltip data-name="wrapped" open s="sm" x="40" y="480" place="bs"
+  content="This first line is much longer than the tooltip can fit, so it wraps.&#10;The next line starts after the break.&#10;So does this one."></rtgl-tooltip>
+<rtgl-tooltip data-name="one-line" open s="sm" x="460" y="480" place="bs"
+  content="One line without line breaks"></rtgl-tooltip>
+
+<script>
+  document.getElementById("property-tooltip").content =
+    "Set through the property.\nCredit the author in your game.\n\nDo not resell the files on their own.";
+
+  // For each tooltip, how many lines down each written line starts from the
+  // one before it: 1 for a line break, 2 after a blank line or a wrapped line.
+  window.tooltipLineBreaksVt = {
+    measure: () => Object.fromEntries(
+      Array.from(document.querySelectorAll("rtgl-tooltip")).map((tooltip) => {
+        const text = tooltip.shadowRoot.querySelector("rtgl-text");
+        const node = text.firstChild;
+        const lineHeight = parseFloat(getComputedStyle(text).lineHeight);
+        let start = 0;
+        const tops = [];
+        for (const line of node.textContent.split("\n")) {
+          if (line) {
+            // A character inside the line: WebKit places a range at the very
+            // start of a line at the end of the line before.
+            const range = document.createRange();
+            range.setStart(node, start + 1);
+            range.setEnd(node, start + 2);
+            tops.push(range.getBoundingClientRect().top);
+          }
+          start += line.length + 1;
+        }
+        return [
+          tooltip.dataset.name,
+          tops.slice(1).map((top, index) => Math.round((top - tops[index]) / lineHeight)),
+        ];
+      }),
+    ),
+  };
+</script>

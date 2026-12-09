@@ -70,7 +70,7 @@ This is the intentional component surface and what each component is meant to pr
 | `rtgl-slider-input`      | synchronized numeric control   | linked slider + number input, min/max/step, optional slider range, input sizes, value events           |
 | `rtgl-table`             | tabular data display           | column/row model, sortable headers, row click event                                                    |
 | `rtgl-tabs`              | segmented single selection     | tab items, selected tab state, item click event                                                        |
-| `rtgl-tooltip`           | short contextual hint          | controlled open/position/place/content                                                                 |
+| `rtgl-tooltip`           | short contextual hint          | controlled open/position/place/content, line breaks in content                                         |
 | `rtgl-waveform`          | waveform media visualization   | canvas rendering, loading state, width/height sizing                                                   |
 
 When adding a new component, document:
