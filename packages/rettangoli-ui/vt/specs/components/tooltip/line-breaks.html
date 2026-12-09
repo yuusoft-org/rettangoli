@@ -15,8 +15,6 @@ steps:
     selector: 'rtgl-tooltip[data-name="one-line"]'
     state: attached
     timeoutMs: 1500
-  - action: wait
-    ms: 200
   - action: assert
     type: js
     fn: tooltipLineBreaksVt.measure
@@ -46,11 +44,19 @@ skipInitialScreenshot: true
   document.getElementById("property-tooltip").content =
     "Set through the property.\nCredit the author in your game.\n\nDo not resell the files on their own.";
 
-  // For each tooltip, how many lines down each written line starts from the
-  // one before it: 1 for a line break, 2 after a blank line or a wrapped line.
+  // Waits until every tooltip is positioned (and so visible) with its font
+  // loaded, then reports, for each tooltip, how many lines down each written
+  // line starts from the one before it: 1 for a line break, 2 after a blank
+  // line or a wrapped line.
   window.tooltipLineBreaksVt = {
-    measure: () => Object.fromEntries(
-      Array.from(document.querySelectorAll("rtgl-tooltip")).map((tooltip) => {
+    measure: async () => {
+      const tooltips = Array.from(document.querySelectorAll("rtgl-tooltip"));
+      await document.fonts.ready;
+      while (!tooltips.every((tooltip) =>
+        tooltip.shadowRoot?.querySelector("rtgl-popover")?.hasAttribute("positioned"))) {
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+      }
+      return Object.fromEntries(tooltips.map((tooltip) => {
         const text = tooltip.shadowRoot.querySelector("rtgl-text");
         const node = text.firstChild;
         const lineHeight = parseFloat(getComputedStyle(text).lineHeight);
@@ -71,7 +77,7 @@ skipInitialScreenshot: true
           tooltip.dataset.name,
           tops.slice(1).map((top, index) => Math.round((top - tops[index]) / lineHeight)),
         ];
-      }),
-    ),
+      }));
+    },
   };
 </script>

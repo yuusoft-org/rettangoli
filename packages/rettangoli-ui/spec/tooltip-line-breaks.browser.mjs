@@ -132,7 +132,13 @@ for (const [engineName, engine] of Object.entries({ chromium, webkit })) {
             document.getElementById(id).setAttribute("s", size),
           { id, size },
         );
-        await page.waitForTimeout(50);
+        // Let the size change render.
+        await page.evaluate(
+          () =>
+            new Promise((resolve) =>
+              requestAnimationFrame(() => requestAnimationFrame(resolve)),
+            ),
+        );
         assertLines(
           await readText(page, id, starts),
           content,
