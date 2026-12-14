@@ -1,3 +1,4 @@
+import { forwardFieldAria } from "../accessibility/field.js";
 import { isRtl } from "../common/direction.js";
 import { getUiMessage, subscribeUiMessages } from "../common/uiMessages.js";
 import {
@@ -468,6 +469,7 @@ class RettangoliDialogElement extends HTMLElement {
   static get observedAttributes() {
     return [
       "open",
+      "aria-label",
       "w",
       "s",
       "p",
@@ -505,6 +507,7 @@ class RettangoliDialogElement extends HTMLElement {
   }
 
   attributeChangedCallback(name, oldValue, newValue) {
+    if (forwardFieldAria(this._dialogElement, name, newValue)) return;
     if (name === "open") {
       if (newValue !== null && !this._dialogElement.open && this._isConnected) {
         this._showModal();
