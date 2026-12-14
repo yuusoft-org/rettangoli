@@ -281,6 +281,31 @@ describe("rtgl-dialog native dialog lifecycle", () => {
     inner.dispatchEvent(new Event("close"));
   };
 
+  it("names the native dialog before opening and follows label changes", () => {
+    const dialog = document.createElement(TEST_TAG);
+    const inner = dialog.dialog;
+    const labels = [];
+    vi.spyOn(inner, "showModal").mockImplementation(() => {
+      labels.push(inner.getAttribute("aria-label"));
+      inner.setAttribute("open", "");
+    });
+
+    dialog.setAttribute("open", "");
+    dialog.setAttribute("aria-label", "Settings");
+    document.body.append(dialog);
+    expect(labels).toEqual(["Settings"]);
+
+    dialog.setAttribute("aria-label", "Preferences");
+    expect(inner.getAttribute("aria-label")).toBe("Preferences");
+    dialog.removeAttribute("aria-label");
+    expect(inner.hasAttribute("aria-label")).toBe(false);
+
+    dialog.removeAttribute("open");
+    dialog.setAttribute("aria-label", "Notifications");
+    dialog.setAttribute("open", "");
+    expect(labels).toEqual(["Settings", "Notifications"]);
+  });
+
   it("keeps reacting to slot changes after it is moved while open", async () => {
     for (const move of [false, true]) {
       const from = document.createElement("div");
