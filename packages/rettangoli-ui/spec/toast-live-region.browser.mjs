@@ -123,8 +123,13 @@ await forEachEngine(async ({ name: engineName, browser }) => {
   await page.waitForTimeout(400);
   await page.evaluate(() => window.showToast({ message: "Copied" }));
 
-  const toastText = await read(`${inGlobalUi(".toast-message")}.firstChild`);
-  assert.equal(toastText.ignored, false, `${engineName}: toast is exposed`);
+  // WebKit exposes the text on macOS and the element around it on Linux.
+  const message = inGlobalUi(".toast-message");
+  const exposed = [await read(message), await read(`${message}.firstChild`)];
+  assert.ok(
+    exposed.some(({ ignored }) => !ignored),
+    `${engineName}: toast is exposed`,
+  );
 
   // Checked on every frame, since a toast takes only 180ms to leave.
   await page.waitForFunction(() => {
