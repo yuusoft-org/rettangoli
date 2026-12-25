@@ -190,6 +190,36 @@ describe("rtgl-select mount", () => {
     expect(pick(events)).toEqual([{ value: 1, index: 1 }]);
     expect(readDisplayed(select)).toBe("Option 1");
   });
+
+  it("names the trigger by its aria-label and the shown value, only while it has one", async () => {
+    const select = await mountElement("rtgl-select", {
+      props: {
+        options: [{ value: "one", label: "One", suffixText: "Beta" }, options[1]],
+        selectedValue: "one",
+        ariaLabel: "Number",
+      },
+    });
+    // spec/select-accessible-name.browser.mjs checks the names browsers compute.
+    const namedBy = () =>
+      select.shadowRoot
+        .querySelector("#selectButton")
+        .getAttribute("aria-labelledby")
+        ?.split(" ")
+        .map((id) => {
+          const element = select.shadowRoot.getElementById(id);
+          return element.getAttribute("aria-label") ?? element.textContent;
+        });
+
+    expect(namedBy()).toEqual(["Number", "One", "Beta"]);
+
+    select.selectedValue = "two";
+    await flush();
+    expect(namedBy()).toEqual(["Number", "Two"]);
+
+    select.ariaLabel = undefined;
+    await flush();
+    expect(namedBy()).toBeUndefined();
+  });
 });
 
 describe("rtgl-segmented-control mount", () => {

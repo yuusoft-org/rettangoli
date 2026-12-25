@@ -73,6 +73,7 @@ Use `options` as data source and listen to `value-change`.
 | --- | --- | --- | --- |
 | Placeholder | `placeholder` | string | `Select an option` |
 | Selected Value | `selected-value` / `selectedValue` | any | - |
+| Accessible Label | `aria-label` / `ariaLabel` | string | - |
 | Options | `options` (property) | `{ type?: "item" \| "section" \| "separator", label?: string, value?: any, icon?: string, shortcut?: string, suffixText?: string, testId?: string }[]` | `[]` |
 | No Clear | `no-clear` | boolean | off |
 | Add Option | `addOption` (property) | `{ label?: string }` | - |
@@ -180,6 +181,29 @@ Set initial/current selection via `selectedValue` or `selected-value`.
   select.options = [
     { value: "active", label: "Active" },
     { value: "paused", label: "Paused" },
+  ];
+  select.render();
+</script>
+```
+
+## Accessible Label
+
+Use `aria-label` to say what the select is for. `rtgl-form` sets it from the field's label.
+
+### Behavior & precedence
+
+- Screen readers hear the label followed by the value the trigger shows, such as "Language English", or by the placeholder when nothing is chosen.
+- Don't add the current value to the label.
+- Without `aria-label`, the trigger is named by the text it shows.
+
+```html codePreview
+<rtgl-select id="language-select" aria-label="Language" selected-value="en"></rtgl-select>
+
+<script>
+  const select = document.getElementById("language-select");
+  select.options = [
+    { value: "en", label: "English" },
+    { value: "ja", label: "Japanese" },
   ];
   select.render();
 </script>

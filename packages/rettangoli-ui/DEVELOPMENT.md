@@ -667,7 +667,9 @@ close and return focus. Search fields support arrows to enter the filtered list.
 `rtgl-tabs` exposes a tab list with one tab stop, arrows and Home/End to move
 focus, and Enter/Space to emit `item-click`; the parent still controls
 `selected-tab`. Both controls accept `aria-label` for a contextual accessible
-name. Keyboard focus remains visible and scrolls the active option into view.
+name. A select's trigger is named by its `aria-label` followed by the value or
+placeholder it shows. Keyboard focus remains visible and scrolls the active
+option into view.
 The tabs' keyboard position survives unrelated renders; changing `selected-tab`
 makes the selected tab the sole tab stop again.
 
