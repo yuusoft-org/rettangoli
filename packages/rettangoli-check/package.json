@@ -1,6 +1,6 @@
 {
   "name": "@rettangoli/check",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Static contract checker for Rettangoli projects",
   "type": "module",
   "repository": {
@@ -52,7 +52,7 @@
   ],
   "license": "MIT",
   "dependencies": {
-    "@rettangoli/ui": "2.2.1",
+    "@rettangoli/ui": "2.2.2",
     "jempl": "1.0.1",
     "js-yaml": "^4.1.0",
     "oxc-parser": "^0.112.0",

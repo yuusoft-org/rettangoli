@@ -218,6 +218,13 @@ Shadow variables for depth and elevation effects.
 
 Typography variables for consistent text styling throughout the application.
 
+### Font Family
+```css
+--font-family-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; /* Page font */
+```
+
+Buttons, inputs and textareas use the font of the element around them, so a page font set here or on `body` applies to them too. The color picker's hex field stays monospace.
+
 ### Font Sizes
 ```css
 --h1-font-size: 3rem; /* Main heading */

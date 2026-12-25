@@ -537,6 +537,10 @@ Accept intended baselines:
 bun run vt:accept
 ```
 
+Fonts in native controls:
+
+- The browser gives `button`, `input`, `select` and `textarea` a font of its own, and the reset in `base.css` can't reach into a shadow root. Set `font-family: inherit` on every native control that shows text, and add it to the list in `spec/control-font.browser.mjs`.
+
 Right-to-left rules for source changes:
 
 - Component styles use logical properties so they mirror under `dir="rtl"`: `margin-inline-start`, `padding-inline-end`, `border-inline-start`, `inset-inline-end`, `text-align: start`. `spec/logicalProperties.spec.js` fails on a physical `margin-left`, `padding-right`, `border-left`, `text-align: left` or `float` in `src`; add an entry to its allow list, with the reason, only when a style must stay physical.
