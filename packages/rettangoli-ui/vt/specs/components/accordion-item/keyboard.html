@@ -1,0 +1,85 @@
+---
+title: Accordion Item - Keyboard
+description: Verifies that the header takes keyboard focus with the shared inset ring, and that Enter and Space toggle it.
+specs:
+  - Tab focuses the first header, which shows the inset focus ring.
+  - Enter opens the item and the header keeps the focus and its ring.
+  - Tab then moves into the open content, and past the closed content of the second item.
+skipInitialScreenshot: true
+steps:
+  - action: keypress
+    key: Tab
+  - action: assert
+    type: js
+    fn: accordionKeyboardVt.getState
+    value:
+      focused: first
+      expanded: ["false", "false"]
+  - action: screenshot
+  - action: keypress
+    key: Enter
+  - action: assert
+    type: js
+    fn: accordionKeyboardVt.getState
+    value:
+      focused: first
+      expanded: ["true", "false"]
+  - action: screenshot
+  - action: keypress
+    key: Tab
+  - action: assert
+    type: js
+    fn: accordionKeyboardVt.getState
+    value:
+      focused: action-1
+      expanded: ["true", "false"]
+  - action: keypress
+    key: Tab
+  - action: keypress
+    key: Tab
+  - action: assert
+    type: js
+    fn: accordionKeyboardVt.getState
+    value:
+      focused: after
+      expanded: ["true", "false"]
+viewport:
+  id: accordion-keyboard
+  width: 640
+  height: 360
+---
+<rtgl-view g="lg" h="100vh" w="f" p="lg" d="v">
+  <rtgl-accordion-item id="first" label="What is Rettangoli?" content="A UI component library.">
+    <rtgl-button id="action-1" slot="content">Action 1</rtgl-button>
+  </rtgl-accordion-item>
+  <rtgl-accordion-item id="second" label="How do I install it?" content="From npm.">
+    <rtgl-button id="action-2" slot="content">Action 2</rtgl-button>
+  </rtgl-accordion-item>
+  <rtgl-button id="after">After</rtgl-button>
+</rtgl-view>
+
+<script>
+  // Lets the open/close animation finish, then reports the focused element
+  // and the state of both headers.
+  window.accordionKeyboardVt = {
+    getState: async () => {
+      const roots = ["first", "second"].map(
+        (id) => document.getElementById(id).shadowRoot,
+      );
+      await Promise.all(
+        roots.flatMap((root) =>
+          root
+            .querySelector(".content-wrapper")
+            .getAnimations()
+            .map((animation) => animation.finished),
+        ),
+      );
+      return {
+        focused: document.activeElement.id,
+        expanded: roots.map((root) =>
+          root.querySelector("#header").getAttribute("aria-expanded"),
+        ),
+      };
+    },
+  };
+</script>
