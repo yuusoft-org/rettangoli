@@ -95,16 +95,18 @@ styles:
     .toast-card:
       width: calc(100vw - 2 * var(--spacing-lg))
 template:
-  - $if topToasts.length > 0:
-      - rtgl-view class="toast-layer toast-layer-top" pos=fix edge=t z=2100 w=f ah=c g=sm ph=md pt=xl:
-          - $for toast, i in topToasts:
-              - 'rtgl-view class="toast-card toast-card-top toast-card-${toast.size} toast-card-${toast.phase}" key=toast-${toast.id} bgc=su bc=bo bw=xs br=md shadow=md ph=xl pv=lg':
-                  - rtgl-text class=toast-message ta=c w=f: ${toast.message}
-  - $if bottomToasts.length > 0:
-      - rtgl-view class="toast-layer toast-layer-bottom" pos=fix edge=b z=2100 w=f ah=c g=sm ph=md pb=xl:
-          - $for toast, i in bottomToasts:
-              - 'rtgl-view class="toast-card toast-card-bottom toast-card-${toast.size} toast-card-${toast.phase}" key=toast-${toast.id} bgc=su bc=bo bw=xs br=md shadow=md ph=xl pv=lg':
-                  - rtgl-text class=toast-message ta=c w=f: ${toast.message}
+  # Each layer is a live region, so it is always rendered: a region that arrives
+  # together with its text is not announced. The ids key each toast and its text.
+  # Without them, a toast that leaves would have the ones after it drawn again
+  # one position up, and they would be announced again.
+  - rtgl-view class="toast-layer toast-layer-top" aria-live=polite pos=fix edge=t z=2100 w=f ah=c g=sm ph=md pt=xl:
+      - $for toast, i in topToasts:
+          - 'rtgl-view#${toast.id} class="toast-card toast-card-top toast-card-${toast.size} toast-card-${toast.phase}" bgc=su bc=bo bw=xs br=md shadow=md ph=xl pv=lg':
+              - 'rtgl-text#${toast.id}-message class=toast-message ta=c w=f': ${toast.message}
+  - rtgl-view class="toast-layer toast-layer-bottom" aria-live=polite pos=fix edge=b z=2100 w=f ah=c g=sm ph=md pb=xl:
+      - $for toast, i in bottomToasts:
+          - 'rtgl-view#${toast.id} class="toast-card toast-card-bottom toast-card-${toast.size} toast-card-${toast.phase}" bgc=su bc=bo bw=xs br=md shadow=md ph=xl pv=lg':
+              - 'rtgl-text#${toast.id}-message class=toast-message ta=c w=f': ${toast.message}
   - rtgl-dialog#dialog ?open=${isDialogContainerOpen} s=${dialogSize}:
       - $if isFormDialogOpen:
           - rtgl-form#formDialog slot=content :form=${formDialogConfig.form} :defaultValues=${formDialogConfig.defaultValues} :context=${formDialogConfig.context} ?disabled=${formDialogConfig.disabled} key=form-dialog-${formDialogConfig.key}: null
