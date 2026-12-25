@@ -1,0 +1,89 @@
+---
+title: Dropdown Menu Link Items
+description: Verifies that items with `href` take keyboard focus and are laid out like the other items.
+specs:
+  - Opening a menu that starts with a link focuses the link.
+  - Arrow keys move through link, plain and disabled items.
+  - The focused link shows the active background, without a focus border.
+  - Link items have the same size and spacing as the other items.
+skipInitialScreenshot: true
+steps:
+  - action: keypress
+    key: Tab
+  - action: keypress
+    key: Enter
+  - action: assert
+    type: js
+    fn: dropdownLinksVt.waitForFocus
+    args: ["0"]
+    value: "0"
+  - action: screenshot
+  - action: keypress
+    key: ArrowDown
+  - action: assert
+    type: js
+    fn: dropdownLinksVt.waitForFocus
+    args: ["1"]
+    value: "1"
+  - action: keypress
+    key: ArrowDown
+  - action: assert
+    type: js
+    fn: dropdownLinksVt.waitForFocus
+    args: ["2"]
+    value: "2"
+  - action: keypress
+    key: ArrowDown
+  - action: assert
+    type: js
+    fn: dropdownLinksVt.waitForFocus
+    args: ["3"]
+    value: "3"
+  - action: screenshot
+viewport:
+  id: dropdown-links
+  width: 640
+  height: 420
+---
+
+<rtgl-view wh="f" p="xl" bgc="bg" g="lg">
+  <rtgl-button id="open-menu">Open menu</rtgl-button>
+</rtgl-view>
+
+<rtgl-dropdown-menu
+  id="dropdown-menu"
+  x="40"
+  y="88"
+  place="bs"
+  w="260"
+></rtgl-dropdown-menu>
+
+<script>
+  const dropdownMenu = document.getElementById("dropdown-menu");
+
+  dropdownMenu.items = [
+    { id: "docs", label: "Docs", href: "#docs", shortcut: "D" },
+    { id: "copy", label: "Copy" },
+    { id: "billing", label: "Billing", href: "#billing", disabled: true },
+    { id: "help", label: "Help", href: "#help", newTab: true },
+    { id: "signout", label: "Sign out" },
+  ];
+
+  document.getElementById("open-menu").addEventListener("click", () => {
+    dropdownMenu.setAttribute("open", "");
+  });
+
+  // Waits until the item at `path` has focus, for at most one second, and
+  // reports the item that has it.
+  window.dropdownLinksVt = {
+    waitForFocus: async (path) => {
+      const focusedPath = () =>
+        dropdownMenu.shadowRoot.activeElement?.dataset.indexPath ?? null;
+      const deadline = performance.now() + 1000;
+      while (focusedPath() !== path && performance.now() < deadline) {
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+      }
+      return focusedPath();
+    },
+  };
+</script>

@@ -39,16 +39,19 @@ refs:
       pointermove:
         handler: handleDocumentPointerMove
 styles:
-  a:
+  # A link row needs a box to take focus. rettangoli-fe sets `display: contents`
+  # on every `a:link` in a component, which outranks a plain `a` rule.
+  a.menu-item:
     display: block
     width: 100%
-    text-decoration: none
-    color: inherit
   .menu-item:
     outline: none
     --focus-ring-box-shadow: none
+  # The active background shows the position. Forced colors drop backgrounds, so
+  # there the shared token draws an outline; elsewhere it is unset.
   '.menu-item:focus-visible':
-    outline: none
+    outline: var(--focus-ring-outline, none)
+    outline-offset: -2px
     box-shadow: none
   'a.menu-item:focus-visible > rtgl-view':
     box-shadow: none
