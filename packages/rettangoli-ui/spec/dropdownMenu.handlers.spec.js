@@ -261,6 +261,67 @@ describe("rtgl-dropdown-menu handlers", () => {
     });
   });
 
+  describe("Enter and Space on a row", () => {
+    const press = (item, tagName, eventProps) => {
+      const deps = {
+        dispatchEvent: vi.fn(),
+        props: { items: [item] },
+        refs: {},
+        render: vi.fn(),
+        store: createStore(),
+      };
+      const currentTarget = document.createElement(tagName);
+      currentTarget.dataset.indexPath = "0";
+      currentTarget.click = vi.fn();
+      const preventDefault = vi.fn();
+      handleMenuItemKeyDown(deps, {
+        _event: { currentTarget, preventDefault, repeat: false, type: "keydown", ...eventProps },
+      });
+      return {
+        clicks: currentTarget.click.mock.calls.length,
+        prevented: preventDefault.mock.calls.length > 0,
+        emitted: deps.dispatchEvent.mock.calls.length,
+        submenus: deps.store.openSubmenu.mock.calls.length,
+      };
+    };
+    const link = { label: "Docs", href: "/docs" };
+    const plain = { label: "Copy" };
+    const trigger = { label: "More", items: [plain] };
+
+    it("leaves Enter on a link to the browser, with or without modifier keys", () => {
+      for (const modifier of [{}, { metaKey: true }, { ctrlKey: true }, { shiftKey: true }]) {
+        expect(press(link, "a", { key: "Enter", ...modifier })).toEqual({
+          clicks: 0, prevented: false, emitted: 0, submenus: 0,
+        });
+      }
+    });
+
+    it("clicks a link on Space, and a plain row on both keys", () => {
+      const clicked = { clicks: 1, prevented: true, emitted: 0, submenus: 0 };
+      expect(press(link, "a", { key: " " })).toEqual(clicked);
+      expect(press(plain, "rtgl-view", { key: "Enter" })).toEqual(clicked);
+      expect(press(plain, "rtgl-view", { key: " " })).toEqual(clicked);
+    });
+
+    it("clicks a row that is not drawn as a link although it has an href", () => {
+      const item = { label: "Docs", href: new URL("https://example.com/docs") };
+      expect(press(item, "rtgl-view", { key: "Enter" })).toEqual({
+        clicks: 1, prevented: true, emitted: 0, submenus: 0,
+      });
+    });
+
+    it("does nothing while a key is held, or on a disabled row", () => {
+      const nothing = { clicks: 0, prevented: true, emitted: 0, submenus: 0 };
+      for (const key of ["Enter", " "]) {
+        expect(press(link, "a", { key, repeat: true })).toEqual(nothing);
+        expect(press(plain, "rtgl-view", { key, repeat: true })).toEqual(nothing);
+        expect(press(trigger, "rtgl-view", { key, repeat: true })).toEqual(nothing);
+        expect(press({ ...link, disabled: true }, "rtgl-view", { key })).toEqual(nothing);
+      }
+      expect(press(trigger, "rtgl-view", { key: "Enter" }).submenus).toBe(1);
+    });
+  });
+
   it("uses the logical forward arrow to open and focus a child", async () => {
     vi.useFakeTimers();
     const store = createStore();

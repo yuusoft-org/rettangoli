@@ -115,7 +115,11 @@ produces `index: 1` and `indexPath: [2, 1]`.
 - Up Arrow and Down Arrow move between item rows in the current menu. Disabled
   rows can receive focus but cannot be opened or selected.
 - Home and End move to the first and last item.
-- Enter or Space opens a submenu trigger, or selects the active leaf item.
+- Enter or Space opens a submenu trigger, or selects the active leaf item. On an
+  item with `href` it follows the link and also fires `item-click`. Enter with
+  Cmd, Ctrl or Shift opens a new tab or window, as on any link.
+- Holding Enter or Space counts as one press, so the key that opens the menu does
+  not also choose the first item.
 - Typing printable characters moves focus to the next label matching the
   current typeahead buffer.
 - In left-to-right layouts, Right Arrow opens a submenu and Left Arrow closes one
