@@ -34,6 +34,9 @@ A collapsible section component for toggled content blocks.
 ### Behavior & precedence
 
 - Clicking header toggles open/closed state.
+- The header is a button for keyboards and screen readers: Tab focuses it, Enter
+  or Space toggles it, and `label` is its accessible name.
+- While closed, the content can't be focused and is hidden from screen readers.
 - `content` is the inline text body.
 - `slot="content"` is rendered below `content` and is useful for richer layouts.
 

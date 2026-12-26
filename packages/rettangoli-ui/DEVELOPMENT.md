@@ -54,7 +54,7 @@ This is the intentional component surface and what each component is meant to pr
 
 | Component                | Primary Role                   | Core Features                                                                                          |
 | ------------------------ | ------------------------------ | ------------------------------------------------------------------------------------------------------ |
-| `rtgl-accordion-item`    | toggled content section        | collapsible state, label/content/slot                                                                  |
+| `rtgl-accordion-item`    | toggled content section        | collapsible state, keyboard-operable header, label/content/slot                                        |
 | `rtgl-breadcrumb`        | hierarchical navigation path   | item list, max collapse, separator icon, `item-click`                                                  |
 | `rtgl-card`              | content surface container      | optional heading/description, size presets, slot body                                                  |
 | `rtgl-dropdown-menu`     | contextual menu overlay        | positioned menu, item/label/separator rows, close + item events                                        |

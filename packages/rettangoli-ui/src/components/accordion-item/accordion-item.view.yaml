@@ -3,6 +3,8 @@ refs:
     eventListeners:
       click:
         handler: handleClickHeader
+      keydown:
+        handler: handleKeyDownHeader
 styles:
   .content-wrapper:
     display: grid
@@ -14,11 +16,11 @@ styles:
     overflow: hidden
 template:
   - rtgl-view d=v ${containerAttrString}:
-      - rtgl-view#header d=h av=c w=f pv=md cur=pointer:
+      - rtgl-view#header role=button tabindex=0 aria-expanded=${isOpen} aria-controls=content d=h av=c w=f pv=md cur=pointer:
           - rtgl-text: ${label}
           - rtgl-view w=1fg: null
-          - rtgl-svg svg=${chevronIcon} wh=16 c=mu-fg: null
-      - div class="${openClass}":
+          - rtgl-svg svg=${chevronIcon} wh=16 c=mu-fg aria-hidden=true: null
+      - div#content class="${openClass}" ?inert=${isClosed}:
           - div class=content-inner:
               - rtgl-view pb=md:
                   - rtgl-text c=mu-fg: ${content}
