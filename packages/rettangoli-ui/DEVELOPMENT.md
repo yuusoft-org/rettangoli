@@ -678,3 +678,10 @@ valid. `min` and `max` bound the value and the number input; `slider-min` and
 `slider-max` set a smaller range for the slider alone, and default to `min`
 and `max`. A value past the slider's range keeps its number, with the thumb at
 the nearer end.
+
+`rtgl-global-ui` always renders its top and bottom toast layers, empty when
+there are no toasts, as polite live regions: a region that arrives together with
+its text is not announced. Each toast and its text are keyed by the toast's id,
+so that a toast that leaves does not draw the others again and have them
+announced twice. An open modal dialog or popover makes the regions inert, so
+toasts shown meanwhile may not be announced.

@@ -249,6 +249,7 @@ focus navigation. Pass `dir: "rtl"` to set an explicit direction and
 - `handleShowAlert`, `handleShowConfirm`, `handleShowFormDialog`, and `handleShowDropdownMenu` are awaitable.
 - `handleShowToast({ message, size?, position? })` is non-blocking, stacks multiple messages, and auto-dismisses after 3 seconds.
 - Toast `position` accepts `top` or `bottom` and defaults to `top`.
+- Toasts are polite live regions, so screen readers can announce each message once without moving focus. While a dialog, menu or select is open, everything outside it is inert, so a toast shown then may not be announced. Put a message the user must get in the dialog itself.
 - `handleShowFormDialog` uses the existing `rtgl-form` action payload: `{ actionId, values }` or `{ actionId, values, valid, errors }`.
 - `handleShowDropdownMenu` resolves only after a leaf selection. Submenu
   triggers open their child menu instead of resolving the promise.

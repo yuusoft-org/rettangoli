@@ -1,6 +1,6 @@
 {
   "name": "rtgl",
-  "version": "4.0.0",
+  "version": "4.0.1",
   "description": "CLI tool for Rettangoli - A frontend framework and development toolkit",
   "type": "module",
   "bin": {
@@ -49,10 +49,10 @@
   "dependencies": {
     "commander": "^14.0.0",
     "js-yaml": "^4.1.0",
-    "@rettangoli/check": "2.0.0",
+    "@rettangoli/check": "2.0.1",
     "@rettangoli/fe": "2.2.0",
     "@rettangoli/sites": "2.0.0",
     "@rettangoli/vt": "2.0.0",
-    "@rettangoli/ui": "2.2.1"
+    "@rettangoli/ui": "2.2.2"
   }
 }
