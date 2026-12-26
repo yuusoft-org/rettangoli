@@ -56,7 +56,7 @@ styles:
   .leading-visual:
     flex-shrink: 0
 template:
-  - 'rtgl-view#selectButton aria-label=${ariaLabel} aria-description=${ariaDescription} aria-invalid=${ariaInvalid} style="display: inline-flex;" d=h av=c h=32 ph=md bw=xs bc=bo h-bc=${selectButtonHoverBorderColor} br=md bgc=su cur=${selectButtonCursor} ${containerAttrString} data-testid="select-button" role="button" tabindex=${selectButtonTabIndex} aria-disabled=${isDisabled} aria-expanded=${isOpen} aria-haspopup=listbox aria-controls=listbox':
+  - 'rtgl-view#selectButton aria-label=${ariaLabel} ${labelledByAttrString} aria-description=${ariaDescription} aria-invalid=${ariaInvalid} style="display: inline-flex;" d=h av=c h=32 ph=md bw=xs bc=bo h-bc=${selectButtonHoverBorderColor} br=md bgc=su cur=${selectButtonCursor} ${containerAttrString} data-testid="select-button" role="button" tabindex=${selectButtonTabIndex} aria-disabled=${isDisabled} aria-expanded=${isOpen} aria-haspopup=listbox aria-controls=listbox':
       - rtgl-view d=h av=c ah=s w=f g=md:
           - rtgl-view d=h av=c g=md w=1fg:
               - $if hasSelectedImage:
@@ -66,9 +66,9 @@ template:
                       - rtgl-image src=${selectedImageSrc} alt="" wh=${imageSize} br=${imageBorderRadius} of=${imageFit}: null
                 $elif hasSelectedIcon:
                   - rtgl-svg svg=${selectedIcon} wh=16 c=${selectedIconColor}: null
-              - rtgl-text w=1fg ta=s c=${selectedLabelColor} ellipsis: ${selectedLabel}
+              - rtgl-text#selectedLabel w=1fg ta=s c=${selectedLabelColor} ellipsis: ${selectedLabel}
           - $if hasSelectedSuffixText:
-              - rtgl-text s=xs c=${selectedSuffixTextColor} ta=e: ${selectedSuffixText}
+              - rtgl-text#selectedSuffix s=xs c=${selectedSuffixTextColor} ta=e: ${selectedSuffixText}
           - $if showClear:
               - rtgl-svg#clearButton svg=x wh=16 c=mu-fg cur=pointer data-testid="select-clear-button" role=button tabindex=0 aria-label="${clearSelectionLabel}": null
           - rtgl-svg svg=chevronDown wh=16 c=mu-fg: null

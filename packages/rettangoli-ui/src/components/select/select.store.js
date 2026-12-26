@@ -261,6 +261,15 @@ const normalizeOption = (
   };
 };
 
+// An aria-label replaces the trigger's content as its name. Naming the trigger
+// by itself (its aria-label) and by the text it shows announces both.
+const getLabelledByAttrString = ({ ariaLabel, hasSuffixText }) => {
+  if (!String(ariaLabel).trim()) return "";
+  const ids = ["selectButton", "selectedLabel"];
+  if (hasSuffixText) ids.push("selectedSuffix");
+  return `aria-labelledby="${ids.join(" ")}"`;
+};
+
 export const createInitialState = () => Object.freeze({
   isOpen: false,
   position: {
@@ -328,8 +337,14 @@ export const selectViewData = ({ state, props }) => {
   const hasVisibleSelectableOptions = optionsWithSelection.some((option) => option.isItem);
   const showEmptySearch = !!props.searchable && hasSearchQuery && !hasVisibleSelectableOptions;
 
+  const fieldAria = selectFieldAria(props);
+
   return {
-    ...selectFieldAria(props),
+    ...fieldAria,
+    labelledByAttrString: getLabelledByAttrString({
+      ariaLabel: fieldAria.ariaLabel,
+      hasSuffixText: selectedOptionSuffixText.length > 0,
+    }),
     containerAttrString,
     isDisabled,
     isOpen: state.isOpen,

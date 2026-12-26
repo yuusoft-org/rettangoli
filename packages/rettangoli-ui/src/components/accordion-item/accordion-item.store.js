@@ -15,6 +15,9 @@ export const selectViewData = ({ state, props }) => {
   return {
     label: props.label || '',
     content: props.content || '',
+    isOpen: state.open,
+    // Closed content is only clipped, so it also has to be inert.
+    isClosed: !state.open,
     openClass: state.open ? 'content-wrapper open' : 'content-wrapper',
     chevronIcon: state.open ? 'chevronUp' : 'chevronDown',
     containerAttrString: stringifyAttrs(props),

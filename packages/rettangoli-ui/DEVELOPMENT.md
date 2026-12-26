@@ -54,7 +54,7 @@ This is the intentional component surface and what each component is meant to pr
 
 | Component                | Primary Role                   | Core Features                                                                                          |
 | ------------------------ | ------------------------------ | ------------------------------------------------------------------------------------------------------ |
-| `rtgl-accordion-item`    | toggled content section        | collapsible state, label/content/slot                                                                  |
+| `rtgl-accordion-item`    | toggled content section        | collapsible state, keyboard-operable header, label/content/slot                                        |
 | `rtgl-breadcrumb`        | hierarchical navigation path   | item list, max collapse, separator icon, `item-click`                                                  |
 | `rtgl-card`              | content surface container      | optional heading/description, size presets, slot body                                                  |
 | `rtgl-dropdown-menu`     | contextual menu overlay        | positioned menu, item/label/separator rows, close + item events                                        |
@@ -224,6 +224,7 @@ These are valid exceptions to the short-attr rule:
 - `value`
 - `placeholder`
 - `autofocus`
+- `aria-label`
 - `ellipsis`
 - `target`
 - `placement`
@@ -441,6 +442,7 @@ Primitives exported via `src/index.js` and registered in `src/entry-iife-*.js`:
 
 ### `rtgl-dialog`
 
+- `aria-label` names the native dialog before it takes focus. Changing or removing the attribute updates the name immediately.
 - dialog content padding defaults to `lg`
 - `p` sets both content-padding axes; `ph` and `pv` override the horizontal and vertical axes independently
 - `p`, `ph`, and `pv` accept `none`, `xs`, `sm`, `md`, `lg`, and `xl`
@@ -536,6 +538,10 @@ Accept intended baselines:
 ```bash
 bun run vt:accept
 ```
+
+Fonts in native controls:
+
+- The browser gives `button`, `input`, `select` and `textarea` a font of its own, and the reset in `base.css` can't reach into a shadow root. Set `font-family: inherit` on every native control that shows text, and add it to the list in `spec/control-font.browser.mjs`.
 
 Right-to-left rules for source changes:
 
@@ -667,7 +673,9 @@ close and return focus. Search fields support arrows to enter the filtered list.
 `rtgl-tabs` exposes a tab list with one tab stop, arrows and Home/End to move
 focus, and Enter/Space to emit `item-click`; the parent still controls
 `selected-tab`. Both controls accept `aria-label` for a contextual accessible
-name. Keyboard focus remains visible and scrolls the active option into view.
+name. A select's trigger is named by its `aria-label` followed by the value or
+placeholder it shows. Keyboard focus remains visible and scrolls the active
+option into view.
 The tabs' keyboard position survives unrelated renders; changing `selected-tab`
 makes the selected tab the sole tab stop again.
 
@@ -678,3 +686,10 @@ valid. `min` and `max` bound the value and the number input; `slider-min` and
 `slider-max` set a smaller range for the slider alone, and default to `min`
 and `max`. A value past the slider's range keeps its number, with the thumb at
 the nearer end.
+
+`rtgl-global-ui` always renders its top and bottom toast layers, empty when
+there are no toasts, as polite live regions: a region that arrives together with
+its text is not announced. Each toast and its text are keyed by the toast's id,
+so that a toast that leaves does not draw the others again and have them
+announced twice. An open modal dialog or popover makes the regions inert, so
+toasts shown meanwhile may not be announced.
