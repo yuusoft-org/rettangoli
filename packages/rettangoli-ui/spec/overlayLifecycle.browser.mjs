@@ -65,6 +65,34 @@ const innerDialogState = (page) =>
 await forEachEngine(async ({ name, browser }) => {
   const label = (text) => `${name}: ${text}`;
 
+  // The modal takes focus as soon as it opens. Its name must be there
+  // on first focus, including when the host is inserted already open.
+  {
+    const { page, errors } = await newPage(browser, "");
+    const firstName = await page.evaluate(() => {
+      const host = document.createElement("rtgl-dialog");
+      host.innerHTML = '<div slot="content">Choose a theme</div>';
+      host.setAttribute("open", "");
+      host.setAttribute("aria-label", "Settings");
+      const inner = host.shadowRoot.querySelector("dialog");
+      let name;
+      inner.addEventListener("focus", () => {
+        name = inner.getAttribute("aria-label");
+      }, { once: true });
+      document.body.append(host);
+      return name;
+    });
+    assert.equal(firstName, "Settings", label("dialog name on first focus"));
+    const named = (name) => page.getByRole("dialog", { name, exact: true }).count();
+    assert.equal(await named("Settings"), 1, label("dialog accessible name"));
+    await page.locator("rtgl-dialog").evaluate((host) => {
+      host.setAttribute("aria-label", "Preferences");
+    });
+    assert.equal(await named("Preferences"), 1, label("updated dialog name"));
+    assert.deepEqual(errors, [], label("named dialog: no page errors"));
+    await page.close();
+  }
+
   // The opener click gives the page user activation, so the first Escape is
   // cancelable. Nothing runs page.evaluate between the Escapes (it would grant
   // activation again), so in Chromium the second `cancel` is not cancelable

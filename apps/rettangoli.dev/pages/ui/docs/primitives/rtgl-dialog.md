@@ -15,7 +15,7 @@ Use `open` as the source of truth and close by removing `open`.
 
 ```html codePreview
 <rtgl-button id="open-basic">Open Dialog</rtgl-button>
-<rtgl-dialog id="dialog-basic" s="md">
+<rtgl-dialog id="dialog-basic" s="md" aria-label="Dialog Title">
   <rtgl-view slot="content" d="v" g="md">
     <rtgl-text s="h4">Dialog Title</rtgl-text>
     <rtgl-text c="mu">Dialog content goes here.</rtgl-text>
@@ -47,6 +47,7 @@ Use `open` as the source of truth and close by removing `open`.
 | Name | Attribute | Type | Default |
 | --- | --- | --- | --- |
 | Open | `open` | boolean | - |
+| Accessible name | `aria-label` | string | - |
 | Size | `s` | `sm`, `md`, `lg`, `f` | content-based |
 | Width Override | `w` | CSS width value (`600px`, `70vw`, etc.) | - |
 | Layout | `layout`, `sm-layout`, `md-layout`, `lg-layout`, `xl-layout` | `centered`, `top`, `fixed-top`, `fixed` | `centered` |
@@ -55,6 +56,12 @@ Use `open` as the source of truth and close by removing `open`.
 | Vertical Padding | `pv` | `none`, `xs`, `sm`, `md`, `lg`, `xl` | follows `p` |
 | Bare | `bare` | boolean | - |
 | Close Button | `close-button` | boolean | - |
+
+## Accessible name
+
+Set `aria-label` to the visible title before opening the dialog. The native
+dialog in the shadow root receives that name before it takes focus. Changing
+or removing `aria-label` updates the native dialog even while it is open.
 
 ## Events
 

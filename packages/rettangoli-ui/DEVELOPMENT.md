@@ -224,6 +224,7 @@ These are valid exceptions to the short-attr rule:
 - `value`
 - `placeholder`
 - `autofocus`
+- `aria-label`
 - `ellipsis`
 - `target`
 - `placement`
@@ -441,6 +442,7 @@ Primitives exported via `src/index.js` and registered in `src/entry-iife-*.js`:
 
 ### `rtgl-dialog`
 
+- `aria-label` names the native dialog before it takes focus. Changing or removing the attribute updates the name immediately.
 - dialog content padding defaults to `lg`
 - `p` sets both content-padding axes; `ph` and `pv` override the horizontal and vertical axes independently
 - `p`, `ph`, and `pv` accept `none`, `xs`, `sm`, `md`, `lg`, and `xl`
