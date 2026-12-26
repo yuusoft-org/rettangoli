@@ -47,12 +47,16 @@ styles:
   .menu-item:
     outline: none
     --focus-ring-box-shadow: none
-  # The active background shows the position. Forced colors drop backgrounds, so
-  # there the shared token draws an outline; elsewhere it is unset.
+  # The active background shows the position, so a focused row has no border,
+  # also when the app sets --focus-ring-outline for its other controls. Forced
+  # colors drop backgrounds: only there the row gets an outline.
   '.menu-item:focus-visible':
-    outline: var(--focus-ring-outline, none)
-    outline-offset: -2px
+    outline: none
     box-shadow: none
+  '@media (forced-colors: active)':
+    '.menu-item:focus-visible':
+      outline: 2px solid Highlight
+      outline-offset: -2px
   'a.menu-item:focus-visible > rtgl-view':
     box-shadow: none
   .icon-placeholder:

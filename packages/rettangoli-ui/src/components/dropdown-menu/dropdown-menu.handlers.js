@@ -903,9 +903,17 @@ export const handleMenuItemKeyDown = (deps, payload) => {
   }
 
   if (event.key === "Enter" || event.key === " ") {
+    // The browser follows a link on Enter itself, and opens a new tab or window
+    // when Cmd, Ctrl or Shift is held. The click it sends emits item-click.
+    if (event.key === "Enter" && !event.repeat && event.currentTarget?.localName === "a") {
+      return;
+    }
+
     event.preventDefault();
 
-    if (item.disabled) {
+    // A held key repeats, also on the row that takes focus when that key opened
+    // the menu. Only a new press counts.
+    if (item.disabled || event.repeat) {
       return;
     }
 

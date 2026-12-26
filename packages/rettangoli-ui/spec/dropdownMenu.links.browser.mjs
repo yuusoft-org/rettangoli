@@ -2,8 +2,9 @@
 // Menu rows that are links take keyboard focus like every other row: on open,
 // with arrows, Home/End and typeahead, next to plain and disabled rows, and in
 // a submenu in both directions. Enter and Space follow the link and emit one
-// item-click. Link rows keep the size and active background of plain rows, and
-// forced colors, which drop backgrounds, outline the focused row.
+// item-click, a held key chooses nothing, and modifier keys reach the link. Link
+// rows keep the size and active background of plain rows, and forced colors,
+// which drop backgrounds, outline the focused row.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { collectPageErrors, forEachEngine } from "./support/browserHarness.mjs";
@@ -264,6 +265,64 @@ await forEachEngine(async ({ name, browser }) => {
   });
   await menu.page.keyboard.press("Enter");
   await menu.page.waitForURL(`${ORIGIN}/alpha`);
+  await menu.close();
+
+  // Holding the key that opens the menu does not choose the row that takes
+  // focus, whether or not it is a link.
+  for (const items of [LINKS, withoutHref(LINKS)]) {
+    menu = await openMenu(browser, items);
+    await menu.press("Escape");
+    await menu.events();
+    await menu.page.evaluate(() => {
+      const opener = document.createElement("button");
+      opener.addEventListener("click", () => {
+        document.getElementById("menu").setAttribute("open", "");
+      });
+      document.body.append(opener);
+      opener.focus();
+    });
+    await menu.page.keyboard.down("Enter");
+    await menu.page.waitForFunction(
+      () => document.getElementById("menu").shadowRoot.activeElement?.id === "optionD0I0",
+    );
+    for (let i = 0; i < 3; i += 1) await menu.page.keyboard.down("Enter");
+    await menu.page.keyboard.up("Enter");
+    await menu.page.waitForTimeout(100);
+    assert.equal(menu.page.url(), `${ORIGIN}/start`, label("a held key follows no link"));
+    assert.deepEqual(await menu.events(), [], label("a held key chooses nothing"));
+    await menu.close();
+  }
+
+  // The link gets the modifier keys, with which browsers open a tab or window.
+  // What they open differs per system, so this reads the click and stops it. It
+  // listens while the event goes down, because the menu stops it going up.
+  menu = await openMenu(browser, LINKS);
+  await menu.page.evaluate(() => {
+    const onClick = (event) => {
+      window.shiftClick = event.shiftKey;
+      event.preventDefault();
+    };
+    document.addEventListener("click", onClick, true);
+  });
+  await menu.press("Shift+Enter");
+  assert.equal(
+    await menu.page.evaluate(() => window.shiftClick),
+    true,
+    label("Shift+Enter reaches the link as a Shift click"),
+  );
+  assert.equal((await menu.events()).length, 1, label("Shift+Enter emits one item-click"));
+  await menu.close();
+
+  // An app's own focus ring puts no border on the rows.
+  menu = await openMenu(browser, MIXED);
+  await menu.page.evaluate(() => {
+    document.documentElement.style.setProperty("--focus-ring-outline", "2px solid red");
+  });
+  assert.deepEqual(
+    (await menu.rows()).map(({ outline }) => outline),
+    order.map(() => "none"),
+    label("no focus border when the app sets --focus-ring-outline"),
+  );
   await menu.close();
 
   // Forced colors: the focused row has an outline, and only that row.
