@@ -38,6 +38,7 @@ class RettangoliButtonElement extends HTMLElement {
           padding-inline-end: 16px;
           border-radius: 4px;
 
+          font-family: inherit;
           font-size: var(--sm-font-size);
           font-weight: var(--sm-font-weight);
           line-height: var(--sm-line-height);

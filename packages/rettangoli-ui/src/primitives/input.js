@@ -35,6 +35,7 @@ class RettangoliInputElement extends RettangoliInputBaseElement {
         }
         input {
           box-sizing: border-box;
+          font-family: inherit;
           background-color: var(--background);
           font-size: var(--sm-font-size);
           font-weight: var(--sm-font-weight);
